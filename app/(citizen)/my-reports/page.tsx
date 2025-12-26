@@ -305,8 +305,8 @@ export default function MyReportsPage() {
     <div className="container mx-auto px-4 py-8">
       {/* Page Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 mb-2">My Reports</h1>
-        <div className="flex items-center gap-6 text-sm text-slate-600">
+        <h1 className="text-3xl font-bold text-foreground mb-2">My Reports</h1>
+        <div className="flex items-center gap-6 text-sm text-foreground/80">
           <span>Total: {mockReports.length} reports</span>
           <span>Resolved: {mockReports.filter(r => r.status === "Resolved").length}</span>
           <span>In Progress: {mockReports.filter(r => r.status === "In Progress").length}</span>

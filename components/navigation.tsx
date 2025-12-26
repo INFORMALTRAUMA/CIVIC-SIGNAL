@@ -24,10 +24,27 @@ export function Navigation() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="h-16 flex items-center justify-between w-full">
-        <Link href="/" className="font-bold text-xl pl-4">
-          CIVIC SIGNAL
-        </Link>
+      <div className="h-16 flex items-center w-full">
+        <div className="flex items-center flex-1">
+          <Link href="/" className="font-bold text-xl pl-4 pr-6">
+            CIVIC SIGNAL
+          </Link>
+          <nav className="flex items-center gap-6">
+            <Link href="/citizen-dashboard" className="text-sm font-medium hover:underline">
+              Home
+            </Link>
+            {isSignedIn && (
+              <>
+                <Link href="/report-issue" className="text-sm font-medium hover:underline">
+                  Report Issue
+                </Link>
+                <Link href="/my-reports" className="text-sm font-medium hover:underline">
+                  My Reports
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
         <div className="flex items-center gap-1 pr-4">
           <ModeToggleWrapper />
           {isSignedIn && (
