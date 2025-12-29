@@ -2,8 +2,7 @@ import { Metadata } from 'next'
 import { ClerkProvider } from "@clerk/nextjs"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
-import { Navigation } from '../components/navigation'
-import { ThemeProvider } from '../components/theme-provider'
+import { ThemeProvider } from '@/components/theme-provider'
 
 export const metadata: Metadata = {
   title: {
@@ -38,8 +37,8 @@ export default function RootLayout({
           formButtonPrimary: "bg-slate-900 hover:bg-slate-700 text-sm normal-case",
         },
       }}
-      signInUrl="/sign-in"
-      signUpUrl="/sign-up"
+      signInUrl="/citizen-auth/login/[[...sign-in]]"
+      signUpUrl="/citizen-auth/register/[[...sign-up]]"
       afterSignInUrl="/citizen-dashboard"
       afterSignUpUrl="/citizen-dashboard"
     >
@@ -52,17 +51,9 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <div className="flex flex-col min-h-screen">
-              <Navigation />
               <main className="flex-1">
                 {children}
               </main>
-            <footer className="border-t py-4 mt-8">
-              <div className="container">
-                <p className="text-center text-sm text-muted-foreground">
-                  &copy; {new Date().getFullYear()} CIVIC SIGNAL. All rights reserved.
-                </p>
-              </div>
-            </footer>
             </div>
           </ThemeProvider>
         </body>

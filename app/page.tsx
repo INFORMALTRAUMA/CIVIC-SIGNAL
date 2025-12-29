@@ -20,12 +20,14 @@ import {
   UserPlus,
   User
 } from "lucide-react"
+import { SimpleNav } from "@/components/simple-nav"
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <SimpleNav />
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-muted/20 to-background py-20 lg:py-32">
+      <section className="relative bg-gradient-to-b from-muted/20 to-background py-20 lg:py-32 flex-1">
         <div className="container mx-auto px-4 text-center">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">

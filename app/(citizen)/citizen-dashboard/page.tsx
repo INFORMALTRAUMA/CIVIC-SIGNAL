@@ -27,7 +27,8 @@ import {
   ThumbsUp,
   MessageSquare,
   Settings,
-  User2
+  User2,
+  List
 } from "lucide-react"
 
 export default function CitizenDashboard() {
@@ -39,6 +40,11 @@ export default function CitizenDashboard() {
     if (!user) return 'there'
     return user.fullName || user.firstName || 'there'
   }
+
+  // Add a button to view all issues
+  const viewAllIssues = () => {
+    window.location.href = '/issues';
+  };
 
   // Get user's initials for the avatar
   const getUserInitials = () => {
@@ -60,14 +66,21 @@ export default function CitizenDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center space-x-4">
-                <Skeleton className="h-12 w-12 rounded-full" />
-                <div className="space-y-2">
-                  <Skeleton className="h-6 w-48" />
-                  <Skeleton className="h-4 w-32" />
-                </div>
+          {/* Header */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="outline" 
+                className="gap-2 ml-auto md:ml-0"
+                onClick={viewAllIssues}
+              >
+                <List className="h-4 w-4" />
+                View All Issues
+              </Button>
+              <Skeleton className="h-12 w-12 rounded-full" />
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-32" />
               </div>
               <Skeleton className="h-9 w-24" />
             </div>
