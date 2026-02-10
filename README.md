@@ -16,6 +16,64 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Environment
+
+Create a `.env` file with the following keys (values depend on your Supabase/Map provider setup):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+```
+
+Notes:
+- `SUPABASE_SERVICE_ROLE_KEY` is only required for server-side admin workflows.
+- Maps are currently disabled in the UI. You can add a provider later if needed.
+
+## Database
+
+Initial schema SQL lives in `supabase/migrations/20260209231000_initial.sql`.
+
+If you are using the Supabase CLI, you can apply it with:
+
+```bash
+supabase db reset
+# or
+supabase db push
+```
+
+## API
+
+Scaffolded routes:
+- `GET /api/issues` (query: `status`, `wardId`, `search`, `limit`, `offset`, `lat`, `lng`, `radius`)
+- `POST /api/issues`
+- `GET /api/issues/:id`
+- `PATCH /api/issues/:id`
+- `POST /api/issues/:id` with `action: upvote|report`
+- `GET /api/issues/:id/detail`
+- `GET /api/issues/duplicates`
+- `POST /api/issues/media`
+- `POST /api/issues/status`
+
+## Clerk Roles
+
+Set a role on the user so `/official` routes are restricted to officials.
+
+Recommended values:
+- `official`
+- `citizen`
+
+You can set this in Clerk Dashboard (Users → Public Metadata) or via API:
+
+```json
+{
+  "publicMetadata": {
+    "role": "official"
+  }
+}
+```
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

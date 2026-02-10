@@ -1,0 +1,437 @@
+
+"use client"
+
+import { useState, useEffect } from "react"
+import { useUser, useClerk } from "@clerk/nextjs"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Progress } from "@/components/ui/progress"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Plus,
+  MapPin,
+  TrendingUp,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Eye,
+  ThumbsUp,
+  MessageSquare,
+  Settings,
+  User2,
+  List,
+  FileText,
+  Users,
+  Calendar,
+  Bell,
+  Share2,
+  Filter,
+  Search
+} from "lucide-react"
+
+export default function CitizenDashboard() {
+  const { isLoaded, user } = useUser()
+  const { openUserProfile } = useClerk()
+
+  // Get user's full name or first name
+  const getUserName = () => {
+    if (!user) return 'there'
+    return user.fullName || user.firstName || 'there'
+  }
+
+  // Get user's initials for the avatar
+  const getUserInitials = () => {
+    if (!user) return <User2 className="h-5 w-5" />
+    
+    if (user.firstName && user.lastName) {
+      return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
+    }
+    if (user.firstName) {
+      return user.firstName[0].toUpperCase()
+    }
+    if (user.username) {
+      return user.username[0].toUpperCase()
+    }
+    return <User2 className="h-5 w-5" />
+  }
+
+  // Mock data for recent activities
+  const recentActivities = [
+    {
+      id: 1,
+      timestamp: "2 hours ago",
+      action: "Reported",
+      issue: "Pothole on Main Street",
+      status: "Pending",
+      statusIcon: Clock,
+      statusColor: "text-amber-500"
+    },
+    {
+      id: 2,
+      timestamp: "4 hours ago", 
+      action: "Upvoted",
+      issue: "Broken streetlight on Oak Avenue",
+      status: "Resolved",
+      statusIcon: CheckCircle,
+      statusColor: "text-green-500"
+    },
+    {
+      id: 3,
+      timestamp: "1 day ago",
+      action: "Commented",
+      issue: "Park maintenance request",
+      status: "In Progress",
+      statusIcon: AlertCircle,
+      statusColor: "text-blue-500"
+    },
+    {
+      id: 4,
+      timestamp: "2 days ago",
+      action: "Viewed",
+      issue: "Traffic signal timing review",
+      status: "Under Review",
+      statusIcon: Clock,
+      statusColor: "text-amber-500"
+    }
+  ]
+
+  // Mock data for trending issues
+  const trendingIssues = [
+    {
+      id: 1,
+      title: "Pothole repairs needed",
+      location: "Main Street & 5th Avenue",
+      upvotes: 47,
+      status: "Trending",
+      priority: "High"
+    },
+    {
+      id: 2,
+      title: "Streetlight maintenance",
+      location: "Oak Avenue, blocks 200-300",
+      upvotes: 32,
+      status: "In Progress",
+      priority: "Medium"
+    },
+    {
+      id: 3,
+      title: "Park cleanup request",
+      location: "Central Park, east side",
+      upvotes: 28,
+      status: "Scheduled",
+      priority: "Low"
+    }
+  ]
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center gap-4 mb-8">
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+            <Skeleton className="h-9 w-24 ml-auto" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[...Array(4)].map((_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center space-x-4">
+              <Avatar className="h-12 w-12 border">
+                <AvatarImage src={user?.imageUrl} alt={user?.fullName || 'User'} />
+                <AvatarFallback className="bg-primary/10 text-primary">
+                  {getUserInitials()}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-2xl font-semibold text-foreground">
+                  Welcome back, {getUserName()}
+                </h1>
+                <p className="text-muted-foreground">Track your civic contributions and community issues</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm">
+                <Bell className="h-4 w-4 mr-2" />
+                Notifications
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => openUserProfile()}>
+                <Settings className="h-4 w-4 mr-2" />
+                Settings
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Issues Reported</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">24</div>
+              <p className="text-xs text-muted-foreground">+3 this month</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Issues Upvoted</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">156</div>
+              <p className="text-xs text-muted-foreground">+12 this week</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Issues Resolved</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">18</div>
+              <p className="text-xs text-muted-foreground">75% resolution rate</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Community Rank</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">#3</div>
+              <p className="text-xs text-muted-foreground">Top 5% in ward</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column - Main Content */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Recent Activity */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Recent Activity</span>
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm">
+                      <Filter className="h-4 w-4 mr-2" />
+                      Filter
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <Search className="h-4 w-4 mr-2" />
+                      Search
+                    </Button>
+                  </div>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-[140px]">Timestamp</TableHead>
+                        <TableHead>Action</TableHead>
+                        <TableHead>Issue</TableHead>
+                        <TableHead className="w-[120px]">Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recentActivities.map((activity) => (
+                        <TableRow key={activity.id}>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {activity.timestamp}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center space-x-2">
+                              {activity.action === "Reported" && <Plus className="h-4 w-4 text-primary" />}
+                              {activity.action === "Upvoted" && <ThumbsUp className="h-4 w-4 text-green-500" />}
+                              {activity.action === "Commented" && <MessageSquare className="h-4 w-4 text-slate-600" />}
+                              {activity.action === "Viewed" && <Eye className="h-4 w-4 text-amber-500" />}
+                              <span className="text-sm">{activity.action}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="font-medium">{activity.issue}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs">
+                              <activity.statusIcon className={`h-3 w-3 mr-1 ${activity.statusColor}`} />
+                              {activity.status}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Trending Issues */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Trending Issues in Your Area</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {trendingIssues.map((issue) => (
+                    <div key={issue.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-2 h-2 rounded-full ${
+                          issue.priority === 'High' ? 'bg-red-500' :
+                          issue.priority === 'Medium' ? 'bg-yellow-500' : 'bg-green-500'
+                        }`} />
+                        <div>
+                          <h4 className="font-medium">{issue.title}</h4>
+                          <p className="text-sm text-muted-foreground">{issue.location}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <div className="text-sm font-medium">{issue.upvotes} upvotes</div>
+                          <Badge variant="outline" className="text-xs">
+                            {issue.status}
+                          </Badge>
+                        </div>
+                        <Button size="sm" variant="outline">
+                          <ThumbsUp className="h-3 w-3 mr-1" />
+                          Upvote
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column - Sidebar */}
+          <div className="space-y-6">
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button className="w-full gap-2">
+                  <Plus className="h-4 w-4" />
+                  Report New Issue
+                </Button>
+                <Button variant="outline" className="w-full gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Browse Issues
+                </Button>
+                <Button variant="outline" className="w-full gap-2">
+                  <Eye className="h-4 w-4" />
+                  My Reports
+                </Button>
+                <Button variant="outline" className="w-full gap-2">
+                  <Users className="h-4 w-4" />
+                  Community
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Issue Map Preview */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Issue Map - Your Ward</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="aspect-video bg-muted/30 rounded-lg flex items-center justify-center border-2 border-dashed border-border">
+                  <div className="text-center p-6">
+                    <MapPin className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                    <p className="text-muted-foreground font-medium">Interactive Map</p>
+                    <p className="text-sm text-muted-foreground mt-1">View all issues in your area</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-4 text-center">
+                  <div>
+                    <div className="text-2xl font-bold">12</div>
+                    <div className="text-sm text-muted-foreground">Active</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">8</div>
+                    <div className="text-sm text-muted-foreground">Resolved</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">95%</div>
+                    <div className="text-sm text-muted-foreground">Response</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* My Issues Status */}
+            <Card>
+              <CardHeader>
+                <CardTitle>My Issues Status</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-blue-500 rounded-full" />
+                      <span className="text-sm">Reported</span>
+                    </div>
+                    <Badge variant="secondary">3</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-yellow-500 rounded-full" />
+                      <span className="text-sm">Under Review</span>
+                    </div>
+                    <Badge variant="secondary">2</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-orange-500 rounded-full" />
+                      <span className="text-sm">In Progress</span>
+                    </div>
+                    <Badge variant="secondary">1</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-green-500 rounded-full" />
+                      <span className="text-sm">Resolved</span>
+                    </div>
+                    <Badge variant="secondary">18</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
