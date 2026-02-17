@@ -72,13 +72,13 @@ export default function OfficialLoginPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[var(--sand)] text-[var(--ink)] flex items-center justify-center px-6">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--sand)] text-[var(--ink)] px-4 sm:px-6 lg:px-10">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-25" />
       <div className="pointer-events-none absolute -top-24 right-[-10%] h-[240px] w-[240px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(30,122,117,0.35),transparent_70%)] blur-3xl" />
       <div className="pointer-events-none absolute bottom-[-25%] left-[-10%] h-[320px] w-[320px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(240,198,106,0.45),transparent_70%)] blur-3xl" />
 
       <div className="relative w-full max-w-md rounded-3xl border border-[var(--stone)] bg-[var(--paper)] p-6 shadow-[var(--shadow-deep)]">
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--stone)] bg-white/70 px-4 py-2 text-[0.65rem] uppercase tracking-[0.4em]">
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--stone)] bg-[var(--paper)] px-4 py-2 text-[0.65rem] uppercase tracking-[0.4em]">
           <span className="h-2 w-2 rounded-full bg-[var(--teal)]" />
           Official access
         </div>
@@ -97,7 +97,7 @@ export default function OfficialLoginPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+              className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
             />
           </label>
           <label className="grid gap-2 text-sm">
@@ -107,7 +107,7 @@ export default function OfficialLoginPage() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+              className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
             />
           </label>
           <button

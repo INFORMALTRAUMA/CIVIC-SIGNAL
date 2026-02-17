@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { createSupabaseBrowserClient } from "@/lib/supabase/client"
+import { createSupabaseBrowserAnonClient } from "@/lib/supabase/client"
 import MediaGallery from "@/app/components/MediaGallery"
 import type { IssueMedia, IssueRecord, IssueStatusHistory } from "@/lib/db/issues"
 
@@ -29,7 +29,7 @@ export default function IssueRealtimePanels({
   const [media, setMedia] = useState<IssueMedia[]>(initialMedia)
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient()
+    const supabase = createSupabaseBrowserAnonClient()
     const channel = supabase
       .channel(`issue-detail-${issueId}`)
       .on(
@@ -74,18 +74,18 @@ export default function IssueRealtimePanels({
       {showStats && (
         <div className="surface rounded-3xl p-6">
           <h3 className="text-base font-semibold">Signal stats</h3>
-          <div className="mt-4 grid gap-3 text-sm text-ink-soft">
-            <div className="flex items-center justify-between">
-              <span>Upvotes</span>
-              <span className="font-semibold">{issue.upvote_count}</span>
+          <div className="mt-4 grid gap-3 text-sm text-ink-soft sm:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Upvotes</p>
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">{issue.upvote_count}</p>
             </div>
-            <div className="flex items-center justify-between">
-              <span>Reports</span>
-              <span className="font-semibold">{issue.report_count}</span>
+            <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Reports</p>
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">{issue.report_count}</p>
             </div>
-            <div className="flex items-center justify-between">
-              <span>Priority score</span>
-              <span className="font-semibold">{issue.priority_score.toFixed(1)}</span>
+            <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Priority</p>
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">{issue.priority_score.toFixed(1)}</p>
             </div>
           </div>
         </div>
@@ -97,9 +97,9 @@ export default function IssueRealtimePanels({
           {history.length === 0 ? (
             <p className="mt-3 text-sm text-ink-soft">No updates posted yet.</p>
           ) : (
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
               {history.map((entry) => (
-                <div key={entry.id} className="rounded-2xl border border-[var(--stone)] bg-white p-4">
+                <div key={entry.id} className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
                   <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-ink-soft">
                     <span>{entry.status.replace("_", " ")}</span>
                   <span>{new Date(entry.created_at).toISOString().replace("T", " ").slice(0, 19)}</span>

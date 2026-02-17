@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { SignInButton, useAuth } from "@clerk/nextjs"
-import { createSupabaseBrowserClient } from "@/lib/supabase/client"
+import { createSupabaseBrowserAnonClient } from "@/lib/supabase/client"
 
 export default function VerifyResolution({
   issueId,
@@ -23,7 +23,7 @@ export default function VerifyResolution({
   const [alreadyVerified, setAlreadyVerified] = useState(false)
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient()
+    const supabase = createSupabaseBrowserAnonClient()
     const channel = supabase
       .channel(`issue-resolution-${issueId}`)
       .on(

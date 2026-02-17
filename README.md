@@ -16,6 +16,30 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Mobile Scaffold (Expo)
+
+A React Native scaffold is available at `mobile/`.
+
+Run it from the repo root:
+
+```bash
+pnpm install
+cp mobile/.env.example mobile/.env
+pnpm dev
+```
+
+In a second terminal:
+
+```bash
+pnpm --filter civic-signal-mobile start
+```
+
+Current mobile scaffold includes:
+- Citizen feed (`GET /api/issues`)
+- Report signal (`POST /api/issues`)
+- Signal detail screen (`GET /api/issues/:id`)
+- Supabase auth flow (`/sign-in`) and protected tabs
+
 ## Environment
 
 Create a `.env` file with the following keys (values depend on your Supabase/Map provider setup):

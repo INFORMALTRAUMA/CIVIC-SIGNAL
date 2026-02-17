@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs"
 import IssueFeed from "@/app/citizen/IssueFeed"
 import IssuesMap from "@/app/citizen/IssuesMap"
 import ResolvedSidebar from "@/app/citizen/ResolvedSidebar"
+import SignalGridMap from "@/app/components/SignalGridMap"
 import type { IssueRecord } from "@/lib/db/issues"
 
 export default function DashboardClient({ initialIssues }: { initialIssues: IssueRecord[] }) {
@@ -21,7 +22,7 @@ export default function DashboardClient({ initialIssues }: { initialIssues: Issu
   }, [issues])
 
   return (
-    <section className="relative mx-auto grid max-w-6xl gap-8 px-6 pb-20 lg:grid-cols-[1.2fr_0.8fr]">
+    <section className="relative page-shell-wide grid gap-8 pb-20 lg:grid-cols-[1.4fr_0.6fr] lg:gap-10 xl:grid-cols-[1.6fr_0.55fr] xl:gap-14">
       <div className="space-y-6">
         <div className="surface rounded-3xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -53,18 +54,18 @@ export default function DashboardClient({ initialIssues }: { initialIssues: Issu
 
         <div className="surface rounded-3xl p-6">
           <h3 className="text-base font-semibold">Ward pulse</h3>
-          <div className="mt-4 grid gap-3 text-sm text-ink-soft">
-            <div className="flex items-center justify-between">
-              <span>Open signals</span>
-              <span className="font-semibold text-[var(--ink)]">{stats.open}</span>
+          <div className="mt-4 grid gap-3 text-sm text-ink-soft sm:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Open</p>
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">{stats.open}</p>
             </div>
-            <div className="flex items-center justify-between">
-              <span>In progress</span>
-              <span className="font-semibold text-[var(--ink)]">{stats.inProgress}</span>
+            <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">In progress</p>
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">{stats.inProgress}</p>
             </div>
-            <div className="flex items-center justify-between">
-              <span>Resolved</span>
-              <span className="font-semibold text-[var(--ink)]">{stats.resolved}</span>
+            <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-ink-soft">Resolved</p>
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">{stats.resolved}</p>
             </div>
           </div>
         </div>
@@ -73,6 +74,14 @@ export default function DashboardClient({ initialIssues }: { initialIssues: Issu
       </div>
 
       <aside className="space-y-6">
+        <SignalGridMap
+          wardCounts={issues.reduce<Record<string, number>>((acc, issue) => {
+            if (issue.ward_id) {
+              acc[issue.ward_id] = (acc[issue.ward_id] ?? 0) + 1
+            }
+            return acc
+          }, {})}
+        />
         <IssuesMap issues={issues} />
 
         <ResolvedSidebar issues={issues} />

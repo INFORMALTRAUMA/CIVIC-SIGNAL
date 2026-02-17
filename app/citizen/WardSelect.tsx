@@ -32,7 +32,7 @@ export default function WardSelect({ value, onChange }: WardSelectProps) {
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="rounded-full border border-[var(--ink)] bg-white px-4 py-2 text-xs"
+      className="w-full rounded-full border border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-xs sm:w-auto"
     >
       <option value="">All wards</option>
       {wards.map((ward) => (

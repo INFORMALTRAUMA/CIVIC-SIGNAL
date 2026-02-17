@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { useAuth } from "@clerk/nextjs"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import MapPicker from "@/app/citizen/report/MapPicker"
 import { createIssueAction } from "@/app/actions/issues"
 
@@ -19,6 +20,7 @@ type DuplicateMatch = {
 }
 
 export default function ReportForm() {
+  const router = useRouter()
   const { userId, isLoaded, isSignedIn } = useAuth()
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
@@ -40,6 +42,8 @@ export default function ReportForm() {
   const [uploadedUrls, setUploadedUrls] = useState<string[]>([])
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null)
+  const [showSuccessPrompt, setShowSuccessPrompt] = useState(false)
+  const [submittedIssueId, setSubmittedIssueId] = useState<string | null>(null)
 
   const queryText = useMemo(() => [title, description].filter(Boolean).join(" ").trim(), [title, description])
 
@@ -168,18 +172,19 @@ export default function ReportForm() {
   }
 
   return (
-    <form
-      action={async (formData) => {
-        setSubmitError(null)
-        setSubmitSuccess(null)
-        if (!isLoaded) {
-          setSubmitError("Loading user session. Please retry.")
-          return
-        }
-        if (!isSignedIn || !userId) {
-          setSubmitError("Sign in to submit a signal.")
-          return
-        }
+    <>
+      <form
+        action={async (formData) => {
+          setSubmitError(null)
+          setSubmitSuccess(null)
+          if (!isLoaded) {
+            setSubmitError("Loading user session. Please retry.")
+            return
+          }
+          if (!isSignedIn || !userId) {
+            setSubmitError("Sign in to submit a signal.")
+            return
+          }
         try {
           const result = await createIssueAction(formData)
           if (!result.ok) {
@@ -188,17 +193,23 @@ export default function ReportForm() {
                 ? `Validation error: ${JSON.stringify(result.error.fieldErrors)}`
                 : "Unable to submit. Please check required fields."
             )
-            return result
+            return
+          }
+          if (!result.data?.id) {
+            setSubmitError("Submission succeeded but no issue id was returned.")
+            return
           }
           await handleMediaUpload(result.data.id)
+          setSubmittedIssueId(result.data.id)
+          setShowSuccessPrompt(true)
           setSubmitSuccess("Signal submitted successfully.")
-          return result
+          return
         } catch (error) {
           setSubmitError(error instanceof Error ? error.message : "Submission failed.")
         }
       }}
-      className="surface rounded-3xl p-8 space-y-8"
-    >
+        className="surface rounded-3xl p-6 sm:p-8 space-y-8"
+      >
       <input type="hidden" name="createdBy" value={userId ?? ""} />
       <div className="grid gap-6 md:grid-cols-2">
         <label className="grid gap-2 text-sm">
@@ -208,7 +219,7 @@ export default function ReportForm() {
             required
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+            className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
             placeholder="Open manhole near Central Market"
           />
         </label>
@@ -221,7 +232,7 @@ export default function ReportForm() {
             max={5}
             value={severity}
             onChange={(event) => setSeverity(Number(event.target.value))}
-            className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+            className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
           />
         </label>
       </div>
@@ -234,7 +245,7 @@ export default function ReportForm() {
           rows={5}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+          className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
           placeholder="What is happening? Include landmarks, time, and impact."
         />
       </label>
@@ -247,7 +258,7 @@ export default function ReportForm() {
           name="address"
           value={address}
           onChange={(event) => setAddress(event.target.value)}
-          className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+          className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
           placeholder="Street, locality"
         />
       </label>
@@ -338,7 +349,7 @@ export default function ReportForm() {
                     </button>
                   </div>
                   {confirmingId === match.issue_id && (
-                    <div className="rounded-2xl border border-[var(--stone)] bg-white p-4 text-sm">
+                    <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4 text-sm">
                       <p className="font-semibold">Confirm duplicate report?</p>
                       <p className="mt-2 text-xs text-ink-soft">
                         This will add your report to the existing signal instead of creating a new one.
@@ -374,20 +385,59 @@ export default function ReportForm() {
       {submitError && <p className="text-xs uppercase tracking-[0.2em] text-red-700">{submitError}</p>}
       {submitSuccess && <p className="text-xs uppercase tracking-[0.2em] text-green-700">{submitSuccess}</p>}
 
-      <div className="flex flex-wrap gap-4">
-        <button
-          type="submit"
-          className="rounded-full bg-[var(--ink)] px-6 py-3 text-xs uppercase tracking-[0.25em] text-[var(--paper)]"
-        >
-          Submit signal
-        </button>
-        <Link
-          href="/citizen"
-          className="rounded-full border border-[var(--ink)] px-6 py-3 text-xs uppercase tracking-[0.25em]"
-        >
-          Cancel
-        </Link>
-      </div>
-    </form>
+        <div className="flex flex-wrap gap-4">
+          <button
+            type="submit"
+            className="rounded-full bg-[var(--ink)] px-6 py-3 text-xs uppercase tracking-[0.25em] text-[var(--paper)]"
+          >
+            Submit signal
+          </button>
+          <Link
+            href="/citizen"
+            className="rounded-full border border-[var(--ink)] px-6 py-3 text-xs uppercase tracking-[0.25em]"
+          >
+            Cancel
+          </Link>
+        </div>
+      </form>
+
+      {showSuccessPrompt && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/35 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-[var(--stone)] bg-[var(--paper)] shadow-[var(--shadow-deep)]">
+            <div className="h-1.5 w-full bg-[linear-gradient(90deg,var(--teal),var(--sun),var(--coral))]" />
+            <div className="space-y-4 p-6 sm:p-8">
+              <p className="text-[0.65rem] uppercase tracking-[0.3em] text-ink-soft">Signal received</p>
+              <h3 className="font-display text-3xl leading-tight">Your civic signal has been submitted.</h3>
+              <p className="text-sm text-ink-soft">
+                What would you like to do next? You can track this signal live or continue reporting.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => (submittedIssueId ? router.push(`/citizen/issues/${submittedIssueId}`) : null)}
+                  className="rounded-full bg-[var(--ink)] px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-[var(--paper)]"
+                >
+                  Track this signal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push("/citizen")}
+                  className="rounded-full border border-[var(--ink)] px-5 py-2.5 text-xs uppercase tracking-[0.2em]"
+                >
+                  Go to dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSuccessPrompt(false)}
+                  className="rounded-full border border-[var(--stone)] px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-ink-soft"
+                >
+                  Report another
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

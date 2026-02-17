@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { getIssueWithHistory } from "@/lib/db/issues"
+import { getIssueWithHistoryAdmin } from "@/lib/db/issues"
 import StatusUpdateForm from "@/app/official/(protected)/issues/[id]/StatusUpdateForm"
 import IssueRealtimePanels from "@/app/components/IssueRealtimePanels"
 import { getWardName } from "@/lib/db/wards"
@@ -10,7 +10,7 @@ export default async function OfficialIssuePage({ params }: { params: Promise<{ 
   const { data } = await supabase.auth.getUser()
   const officialId = data.user?.id ?? null
   const { id } = await params
-  const { issue, history, media, resolution } = await getIssueWithHistory(id)
+  const { issue, history, media, resolution } = await getIssueWithHistoryAdmin(id)
   const wardName = issue.ward_id ? await getWardName(issue.ward_id) : null
 
   return (
@@ -18,7 +18,7 @@ export default async function OfficialIssuePage({ params }: { params: Promise<{ 
       <div className="pointer-events-none absolute inset-0 bg-noise opacity-70" />
       <div className="pointer-events-none absolute -top-24 right-[-12%] h-[240px] w-[240px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(228,95,90,0.35),transparent_70%)] blur-3xl" />
 
-      <header className="relative mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8">
+      <header className="relative page-shell flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <p className="text-xs uppercase tracking-[0.35em] text-ink-soft">Official update</p>
           <h1 className="font-serif text-3xl md:text-4xl animate-fade-up">{issue.title}</h1>
@@ -31,7 +31,7 @@ export default async function OfficialIssuePage({ params }: { params: Promise<{ 
         </Link>
       </header>
 
-      <section className="relative mx-auto grid max-w-5xl gap-8 px-6 pb-20 lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="relative page-shell grid gap-8 pb-20 lg:grid-cols-[1.3fr_0.7fr] lg:gap-10 xl:gap-12">
         <div className="space-y-6">
           <div className="surface rounded-3xl p-6">
             <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-ink-soft">

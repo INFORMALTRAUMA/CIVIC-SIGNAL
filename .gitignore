@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+/mobile/.expo
+/mobile/dist
 
 # production
 /build

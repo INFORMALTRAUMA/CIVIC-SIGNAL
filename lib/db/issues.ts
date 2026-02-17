@@ -22,6 +22,11 @@ export type IssueRecord = {
   updated_at: string
 }
 
+export type IssueSummary = Pick<
+  IssueRecord,
+  "id" | "title" | "description" | "ward_id" | "status" | "priority_score" | "upvote_count" | "report_count"
+>
+
 export type IssueStatusHistory = {
   id: string
   issue_id: string
@@ -71,6 +76,54 @@ export async function listIssues(params: {
   const { data, error } = await query
   if (error) throw error
   return data as IssueRecord[]
+}
+
+export async function listIssuesAdmin(params: {
+  status?: IssueStatus
+  wardId?: string
+  search?: string
+  limit?: number
+  offset?: number
+}) {
+  const supabase = createSupabaseAdminClient()
+  let query = supabase
+    .from("issues")
+    .select("*")
+    .order("priority_score", { ascending: false })
+
+  if (params.status) query = query.eq("status", params.status)
+  if (params.wardId) query = query.eq("ward_id", params.wardId)
+  if (params.search) query = query.or(`title.ilike.%${params.search}%,description.ilike.%${params.search}%`)
+  if (params.limit !== undefined) query = query.limit(params.limit)
+  if (params.offset !== undefined) query = query.range(params.offset, params.offset + (params.limit ?? 20) - 1)
+
+  const { data, error } = await query
+  if (error) throw error
+  return data as IssueRecord[]
+}
+
+export async function listIssuesAdminSummary(params: {
+  status?: IssueStatus
+  wardId?: string
+  search?: string
+  limit?: number
+  offset?: number
+}) {
+  const supabase = createSupabaseAdminClient()
+  let query = supabase
+    .from("issues")
+    .select("id,title,description,ward_id,status,priority_score,upvote_count,report_count")
+    .order("priority_score", { ascending: false })
+
+  if (params.status) query = query.eq("status", params.status)
+  if (params.wardId) query = query.eq("ward_id", params.wardId)
+  if (params.search) query = query.or(`title.ilike.%${params.search}%,description.ilike.%${params.search}%`)
+  if (params.limit !== undefined) query = query.limit(params.limit)
+  if (params.offset !== undefined) query = query.range(params.offset, params.offset + (params.limit ?? 20) - 1)
+
+  const { data, error } = await query
+  if (error) throw error
+  return (data ?? []) as IssueSummary[]
 }
 
 export async function listIssuesWithinRadius(params: {
@@ -126,6 +179,39 @@ export async function getIssueWithHistory(id: string) {
     .eq("issue_id", id)
     .maybeSingle()
   if (resolutionError) throw resolutionError
+
+  const mediaWithUrls =
+    media?.map((item) => ({
+      ...item,
+      public_url: supabase.storage.from(item.storage_bucket).getPublicUrl(item.storage_path).data.publicUrl
+    })) ?? []
+
+  return {
+    issue: issue as IssueRecord,
+    history: (history ?? []) as IssueStatusHistory[],
+    media: mediaWithUrls as IssueMedia[],
+    resolution: (resolution as IssueResolution) ?? null
+  }
+}
+
+export async function getIssueWithHistoryAdmin(id: string) {
+  const supabase = createSupabaseAdminClient()
+  const [issueResult, historyResult, mediaResult, resolutionResult] = await Promise.all([
+    supabase.from("issues").select("*").eq("id", id).single(),
+    supabase.from("issue_status_history").select("*").eq("issue_id", id).order("created_at", { ascending: false }),
+    supabase.from("issue_media").select("*").eq("issue_id", id).order("created_at", { ascending: false }),
+    supabase.from("issue_resolutions").select("*").eq("issue_id", id).maybeSingle()
+  ])
+
+  if (issueResult.error) throw issueResult.error
+  if (historyResult.error) throw historyResult.error
+  if (mediaResult.error) throw mediaResult.error
+  if (resolutionResult.error) throw resolutionResult.error
+
+  const issue = issueResult.data
+  const history = historyResult.data
+  const media = mediaResult.data
+  const resolution = resolutionResult.data
 
   const mediaWithUrls =
     media?.map((item) => ({

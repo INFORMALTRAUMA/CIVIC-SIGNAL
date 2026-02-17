@@ -6,7 +6,7 @@ export default function ReportIssuePage() {
     <main className="relative min-h-screen overflow-hidden bg-[var(--sand)] text-[var(--ink)]">
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-20" />
       <div className="pointer-events-none absolute -top-28 right-[-12%] h-[240px] w-[240px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(240,198,106,0.5),transparent_70%)] blur-3xl" />
-      <header className="relative mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-10">
+      <header className="relative page-shell-narrow flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between lg:py-10">
         <div className="space-y-2">
           <p className="text-xs uppercase tracking-[0.35em] text-ink-soft">New signal</p>
           <h1 className="font-serif text-3xl md:text-4xl animate-fade-up">Report a civic issue</h1>
@@ -20,7 +20,7 @@ export default function ReportIssuePage() {
         </Link>
       </header>
 
-      <section className="relative mx-auto max-w-4xl px-6 pb-20">
+      <section className="relative page-shell-narrow pb-20">
         <ReportForm />
       </section>
     </main>

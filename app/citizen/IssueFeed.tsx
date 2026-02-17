@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import Link from "next/link"
-import { createSupabaseBrowserClient } from "@/lib/supabase/client"
+import SignalCard from "@/app/components/SignalCard"
+import { createSupabaseBrowserAnonClient } from "@/lib/supabase/client"
 import type { IssueRecord } from "@/lib/db/issues"
 import WardSelect from "@/app/citizen/WardSelect"
 
@@ -38,6 +38,11 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
   const [verifiedIds, setVerifiedIds] = useState<Set<string>>(new Set())
   const [wardMap, setWardMap] = useState<Record<string, string>>({})
   const [verificationCounts, setVerificationCounts] = useState<Record<string, number>>({})
+
+  const maxScore = useMemo(() => {
+    const values = issues.map((issue) => issue.priority_score)
+    return values.length ? Math.max(...values) : 1
+  }, [issues])
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams()
@@ -125,7 +130,7 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
   }, [])
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient()
+    const supabase = createSupabaseBrowserAnonClient()
     const channel = supabase
       .channel("issues-realtime")
       .on(
@@ -196,7 +201,7 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
-            className="rounded-full border border-[var(--ink)] bg-white px-4 py-2 text-xs uppercase tracking-[0.2em]"
+            className="w-full rounded-full border border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-xs uppercase tracking-[0.2em] sm:w-auto"
           >
             {statusOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -208,7 +213,7 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search"
-            className="rounded-full border border-[var(--ink)] bg-white px-4 py-2 text-xs"
+            className="w-full rounded-full border border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-xs sm:w-auto"
           />
           <WardSelect value={wardId} onChange={setWardId} />
         </div>
@@ -221,7 +226,7 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
             value={lat}
             onChange={(event) => setLat(event.target.value)}
             placeholder="12.9716"
-            className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-2 text-xs"
+            className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-2 text-xs"
           />
         </div>
         <div className="grid gap-2">
@@ -230,7 +235,7 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
             value={lng}
             onChange={(event) => setLng(event.target.value)}
             placeholder="77.5946"
-            className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-2 text-xs"
+            className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-2 text-xs"
           />
         </div>
         <div className="grid gap-2">
@@ -264,46 +269,39 @@ export default function IssueFeed({ initialIssues, onIssuesChange, userId }: Iss
           <p className="text-sm text-ink-soft">No signals yet. Start by reporting or upvoting an issue.</p>
         </div>
       ) : (
-        <div className="mt-6 space-y-4">
-          {issues.map((issue) => (
-            <div key={issue.id} className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-4">
-              <div className="flex items-center justify-between">
-                <Link href={`/citizen/issues/${issue.id}`} className="text-sm font-semibold hover:underline">
-                  {issue.title}
-                </Link>
-                <span className="rounded-full bg-[var(--ink)] px-3 py-1 text-[0.65rem] uppercase tracking-[0.3em] text-[var(--paper)]">
-                  {issue.priority_score.toFixed(1)}
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-ink-soft line-clamp-2">{issue.description}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-ink-soft">
-                <span className="chip">{issue.status.replace("_", " ")}</span>
-                {issue.ward_id && <span className="chip">{wardMap[issue.ward_id] ?? "Ward"}</span>}
-                {verificationCounts[issue.id] !== undefined && (
-                  <span className="chip">Verified {verificationCounts[issue.id]}</span>
-                )}
-                <span>{issue.upvote_count} upvotes</span>
-                <span>{issue.report_count} reports</span>
-              </div>
-              {issue.status === "resolved" && userId && !verifiedIds.has(issue.id) && (
-                <div className="mt-3 rounded-2xl border border-[var(--stone)] bg-white p-3 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="uppercase tracking-[0.2em] text-ink-soft">Resolved? Verify</span>
-                    <button
-                      type="button"
-                      onClick={() => handleVerify(issue.id)}
-                      disabled={verifying === issue.id}
-                      className="rounded-full bg-[var(--ink)] px-3 py-2 text-xs uppercase tracking-[0.2em] text-[var(--paper)] disabled:opacity-60"
-                    >
-                      {verifying === issue.id ? "Verifying..." : "Verify"}
-                    </button>
-                  </div>
-                </div>
-              )}
+            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {issues.map((issue) => (
+                <SignalCard
+                  key={issue.id}
+                  issue={issue}
+                  href={`/citizen/issues/${issue.id}`}
+                  maxScore={maxScore}
+                  wardName={issue.ward_id ? wardMap[issue.ward_id] ?? "Ward" : null}
+                >
+                  {verificationCounts[issue.id] !== undefined && (
+                    <div className="mb-3 text-xs uppercase tracking-[0.2em] text-ink-soft">
+                      Verified {verificationCounts[issue.id]}
+                    </div>
+                  )}
+                  {issue.status === "resolved" && userId && !verifiedIds.has(issue.id) && (
+                    <div className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="uppercase tracking-[0.2em] text-ink-soft">Resolved? Verify</span>
+                        <button
+                          type="button"
+                          onClick={() => handleVerify(issue.id)}
+                          disabled={verifying === issue.id}
+                          className="rounded-full bg-[var(--ink)] px-3 py-2 text-xs uppercase tracking-[0.2em] text-[var(--paper)] disabled:opacity-60"
+                        >
+                          {verifying === issue.id ? "Verifying..." : "Verify"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </SignalCard>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
+          )}
     </div>
   )
 }

@@ -54,7 +54,7 @@ export default function MapPicker({ value, onChange }: MapPickerProps) {
             required
             value={value.lat}
             onChange={(event) => onChange({ lat: Number(event.target.value), lng: value.lng })}
-            className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+            className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
             placeholder="12.9716"
           />
         </label>
@@ -65,7 +65,7 @@ export default function MapPicker({ value, onChange }: MapPickerProps) {
             required
             value={value.lng}
             onChange={(event) => onChange({ lat: value.lat, lng: Number(event.target.value) })}
-            className="rounded-2xl border border-[var(--stone)] bg-white px-4 py-3 text-sm"
+            className="rounded-2xl border border-[var(--stone)] bg-[var(--paper)] px-4 py-3 text-sm"
             placeholder="77.5946"
           />
         </label>

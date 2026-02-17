@@ -17,7 +17,7 @@ export default function ResolvedSidebar({ issues }: { issues: IssueRecord[] }) {
             <Link
               key={issue.id}
               href={`/citizen/issues/${issue.id}`}
-              className="block rounded-2xl border border-[var(--stone)] bg-white p-3 text-sm transition hover:-translate-y-0.5 hover:shadow"
+              className="block rounded-2xl border border-[var(--stone)] bg-[var(--paper)] p-3 text-sm transition hover:-translate-y-0.5 hover:shadow"
             >
               <p className="font-semibold">{issue.title}</p>
               <p className="mt-1 text-xs text-ink-soft">{issue.upvote_count} upvotes</p>
